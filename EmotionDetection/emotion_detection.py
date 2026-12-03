@@ -7,8 +7,21 @@ def emotion_detector(text_to_analyze):
     url = 'https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict'
     inputObj = { "raw_document": { "text": text_to_analyze } }
     header = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_stock"}
+    emotionOutput = {
+        'anger': None,
+        'disgust': None,
+        'fear': None,
+        'joy': None,
+        'sadness': None,
+        'dominant_emotion': None
+        }
+
     # Send a POST request
     response = requests.post(url, json=inputObj, headers=header)
+    status = response.status_code
+    if status == 400:
+        return emotionOutput
+
     # Parse the JSON response from the API
     formatted_response = json.loads(response.text)
     # Extract the emotion from the response
