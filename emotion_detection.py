@@ -1,7 +1,7 @@
 import requests
 import json
 
-def emotion_detector(text_to_analyze ):
+def emotion_detector(text_to_analyze):
     '''Determines the emotion of the text_to_analyze'''
     # URL of the sentiment analysis service
     url = 'https://sn-watson-emotion.labs.skills.network/v1/watson.runtime.nlp.v1/NlpService/EmotionPredict'
@@ -13,14 +13,21 @@ def emotion_detector(text_to_analyze ):
     formatted_response = json.loads(response.text)
     # Extract the emotion from the response
     emotionsDict = formatted_response["emotionPredictions"][0]['emotion']
-    #emotionsKeys = emotionsDict.keys()
-    #print(emotionsKeys)
-    #emotionsLen = len(emotionsKeys)
-    #emotion = emotionsKeys[0]
     emotionTop = ''
+    emotionOutput = {
+        'anger': 0,
+        'disgust': 0,
+        'fear': 0,
+        'joy': 0,
+        'sadness': 0,
+        'dominant_emotion': ''
+        }
+
     for index, (emotion, rank) in enumerate(emotionsDict.items()):
         if index == 0:
             emotionTop = emotion
         if emotionsDict[emotionTop] < rank:
             emotionTop = emotion
-    return emotionTop
+        emotionOutput[emotion] = rank
+    emotionOutput['dominant_emotion'] = emotionTop
+    return emotionOutput
